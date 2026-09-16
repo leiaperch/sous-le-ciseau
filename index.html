@@ -1,0 +1,333 @@
+<title>Maison Lapis</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;1,400;1,500&family=Instrument+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ground: #0d0c0b;
+    --ink: #ece6dc;
+    --dim: rgba(236, 230, 220, 0.58);
+    --vein: #8a857d;
+    --line: rgba(236, 230, 220, 0.14);
+    --bronze: #b08d57;
+    --display: 'Bodoni Moda', Didot, 'Times New Roman', Georgia, serif;
+    --sans: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --gutter: clamp(16px, 3.2vw, 48px);
+    color-scheme: dark;
+  }
+  html, body { background: var(--ground); color: var(--ink); }
+  body { font-family: var(--sans); font-weight: 400; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  body:not(.is-ready) { overflow: hidden; height: 100vh; }
+  @media (pointer: fine) { body.has-cursor, body.has-cursor * { cursor: none !important; } }
+  ::selection { background: var(--bronze); color: #0d0c0b; }
+  a { color: inherit; }
+  button { font-family: inherit; }
+
+  #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; background: var(--ground); }
+  #spacer { position: relative; width: 1px; pointer-events: none; }
+
+  .eyebrow, .num, .hud, .mono { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+  h1, h2 { font-family: var(--display); font-weight: 400; line-height: 0.96; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
+  em { font-style: italic; color: #f1e6d2; }
+  .big { font-size: clamp(56px, 11vw, 190px); }
+  h2 { font-size: clamp(40px, 6.6vw, 108px); }
+  p { font-size: clamp(15px, 1.2vw, 18px); line-height: 1.6; max-width: 62ch; color: var(--dim); }
+
+  .split .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .split .c { display: inline-block; transform: translate3d(0, 105%, 0) rotate(8deg); transform-origin: 0 100%; transition: transform 1.1s var(--ease); transition-delay: calc(var(--i) * 22ms); }
+  .is-in .split .c { transform: none; }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 1s var(--ease), transform 1.2s var(--ease); transition-delay: 0.35s; }
+  .is-in .reveal { opacity: 1; transform: none; }
+
+  /* ---------- museum cartel component ---------- */
+  .cartel { box-sizing: border-box; border: 1px solid var(--line); padding: 18px 20px; display: grid; gap: 6px; width: min(300px, 100%); background: rgba(13, 12, 11, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .cartel .cartel-title { font-family: var(--sans); font-size: 14px; color: var(--ink); }
+  .cartel .cartel-meta { font-family: var(--mono); font-size: 11px; letter-spacing: 0.02em; color: var(--dim); line-height: 1.6; }
+  .cartel-3d { position: absolute; left: 0; top: 0; opacity: 0; clip-path: inset(0 100% 0 0); transition: opacity 0.6s var(--ease), clip-path 0.7s var(--ease); }
+  .cartel-3d.is-in { opacity: 1; clip-path: inset(0 0 0 0); }
+
+  .cta { position: relative; display: inline-flex; align-items: center; gap: 14px; padding: 20px 34px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; background: none; font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; overflow: hidden; isolation: isolate; transition: transform 0.5s var(--ease), color 0.5s; }
+  .cta::before { content: ''; position: absolute; inset: 0; background: var(--bronze); transform: translateY(101%); transition: transform 0.6s var(--ease); z-index: -1; }
+  .cta:hover, .cta:focus-visible { color: #0d0c0b; }
+  .cta:hover::before, .cta:focus-visible::before { transform: none; }
+  .cta:disabled { opacity: 0.35; pointer-events: none; }
+
+  /* ---------- infos + booking ---------- */
+  .info-grid { display: grid; grid-template-columns: repeat(2, auto); gap: 18px 40px; text-align: left; margin: 8px 0 0; justify-content: start; }
+  .info-grid dt { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--vein); }
+  .info-grid dd { margin: 6px 0 0; font-size: 15px; color: var(--ink); }
+
+  .booking-block h3 { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--vein); margin: 0 0 12px; font-weight: 400; }
+  #slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .slot { font: 500 13px/1.3 var(--sans); color: var(--ink); background: rgba(236, 230, 220, 0.02); border: 1px solid var(--line); padding: 14px 10px; text-align: center; transition: border-color 0.3s, background 0.3s, color 0.3s; }
+  .slot .day { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--vein); margin-bottom: 4px; }
+  .slot:hover:not(:disabled) { border-color: var(--bronze); }
+  .slot[aria-pressed="true"] { border-color: var(--bronze); background: rgba(176, 141, 87, 0.14); color: var(--bronze); }
+  .slot[aria-pressed="true"] .day { color: var(--bronze); }
+  .slot:disabled { opacity: 0.32; text-decoration: line-through; cursor: default; }
+  .booking-foot { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 18px; }
+  #book-note { font-family: var(--mono); font-size: 11px; color: var(--vein); margin: 0; }
+
+  .credits { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; gap: 6px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.02em; color: var(--vein); line-height: 1.6; }
+  .credits a { color: var(--dim); }
+  .credits a:hover { color: var(--bronze); }
+
+  /* ============ HUD layout — everything fixed, nothing scrolls ============ */
+
+  #intro-title { position: fixed; left: var(--gutter); bottom: 14vh; z-index: 4; max-width: min(720px, 60vw); pointer-events: none; opacity: 1; transform: none; transition: opacity 1s var(--ease), transform 1.1s var(--ease); display: grid; gap: 18px; }
+  #intro-title:not(.is-in) { opacity: 0; transform: translateY(30px); }
+  #intro-title .eyebrow { color: var(--bronze); }
+  #intro-title .line { max-width: 46ch; }
+  #intro-title .dates { margin-top: 4px; }
+
+  #room-card { position: fixed; left: var(--gutter); top: 50%; transform: translateY(-50%); z-index: 4; max-width: 34rem; width: min(34rem, calc(100vw - 2 * var(--gutter))); pointer-events: none; opacity: 0; transition: opacity 0.4s var(--ease); display: grid; gap: 14px; }
+  #room-card.is-in { opacity: 1; transition: opacity 0.6s var(--ease) 0.1s; }
+  #room-card .room-num { font-family: var(--display); font-style: italic; font-size: clamp(64px, 9vw, 140px); line-height: 0.85; color: var(--bronze); opacity: 0.85; margin: 0; }
+  #room-card:not(.is-in) .room-num { opacity: 0; transform: translateY(16px); }
+  #room-card.is-in .room-num { opacity: 0.85; transform: none; transition: opacity 0.9s var(--ease) 0.05s, transform 0.9s var(--ease) 0.05s; }
+  #room-card .room-title { font-size: clamp(34px, 4.6vw, 68px); }
+  #room-card .room-title .c { transform: translate3d(0, 105%, 0) rotate(8deg); transition: transform 1s var(--ease); transition-delay: calc(var(--i) * 22ms); }
+  #room-card.is-in .room-title .c { transform: none; }
+  #room-card .room-text { opacity: 0; transform: translateY(18px); transition: opacity 0.9s var(--ease) 0.3s, transform 1s var(--ease) 0.3s; }
+  #room-card.is-in .room-text { opacity: 1; transform: none; }
+  #room-card .room-meta { opacity: 0; transform: translateY(18px); transition: opacity 0.9s var(--ease) 0.42s, transform 1s var(--ease) 0.42s; }
+  #room-card.is-in .room-meta { opacity: 1; transform: none; }
+
+  #cartels { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+  #leaders { position: absolute; inset: 0; overflow: visible; }
+  #leaders line { stroke: var(--bronze); stroke-width: 1; opacity: 0.7; }
+  #leaders circle { fill: var(--bronze); }
+
+  #booking { position: fixed; right: var(--gutter); top: 50%; transform: translateY(-50%) translateX(24px); z-index: 4; width: min(440px, calc(100vw - 2 * var(--gutter))); max-height: 84vh; overflow: auto; box-sizing: border-box; padding: 30px 32px; background: rgba(10, 9, 8, 0.66); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--line); opacity: 0; pointer-events: none; transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
+  #booking.is-in { opacity: 1; transform: translateY(-50%) translateX(0); pointer-events: auto; }
+  #booking h2 { font-size: clamp(30px, 3.2vw, 44px); margin-bottom: 6px; }
+
+  /* ---------- HUD top / bottom / map ---------- */
+  .hud-top, .hud-bottom { position: fixed; left: 0; right: 0; z-index: 6; padding-inline: var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 16px; pointer-events: none; opacity: 0; transition: opacity 1.2s 1.8s var(--ease); }
+  .is-ready .hud-top, .is-ready .hud-bottom { opacity: 1; }
+  .hud-top { top: 0; padding-block: 22px; }
+  .hud-bottom { bottom: 0; padding-block: 22px; }
+  .hud-top > *, .hud-bottom > * { pointer-events: auto; }
+  .logo { font-family: var(--display); font-size: 22px; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+
+  #rooms { display: flex; align-items: center; gap: 22px; }
+  .room-step { background: none; border: 0; padding: 6px 0; color: var(--vein); display: grid; gap: 8px; justify-items: center; text-align: center; min-width: 64px; }
+  .room-step .n { display: block; font-family: var(--display); font-style: italic; font-size: 15px; color: inherit; }
+  .room-step .t { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: inherit; margin-top: 2px; }
+  .room-step .fill-track { width: 40px; height: 1px; background: var(--line); overflow: hidden; }
+  .room-step .fill { display: block; width: 100%; height: 100%; background: var(--bronze); transform: scaleX(0); transform-origin: 0 50%; }
+  .room-step.is-active { color: var(--ink); }
+  .room-step.is-active .n { color: var(--bronze); }
+  .room-step.is-done { color: var(--dim); opacity: 0.6; }
+  .room-step.is-done .fill { transform: scaleX(1); }
+
+  #sound-toggle { display: inline-flex; align-items: center; gap: 12px; background: none; border: 0; color: var(--ink); padding: 8px 0; }
+  .bars { display: inline-flex; align-items: end; gap: 2px; height: 14px; }
+  .bars i { width: 2px; height: 3px; background: var(--bronze); transition: height 0.3s; }
+  #sound-toggle.is-on .bars i { animation: eq 0.9s ease-in-out infinite alternate; }
+  #sound-toggle.is-on .bars i:nth-child(2) { animation-delay: -0.3s; }
+  #sound-toggle.is-on .bars i:nth-child(3) { animation-delay: -0.6s; }
+  #sound-toggle.is-on .bars i:nth-child(4) { animation-delay: -0.15s; }
+  @keyframes eq { from { height: 3px; } to { height: 14px; } }
+  #sound-toggle .label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .hud-bottom .hint { font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dim); }
+  .hud-bottom .nav-buttons { display: flex; align-items: center; gap: 12px; }
+  .hud-bottom button { font: 500 12px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); background: none; border: 1px solid var(--line); padding: 13px 20px; transition: background 0.4s, color 0.4s, border-color 0.4s; }
+  .hud-bottom button:hover, .hud-bottom button:focus-visible { border-color: var(--bronze); color: var(--bronze); }
+  #prev-room { padding-inline: 16px; }
+
+  #map { position: fixed; left: var(--gutter); bottom: 22px; z-index: 5; width: 220px; background: rgba(10, 9, 8, 0.6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line); padding: 12px; opacity: 0; pointer-events: none; transition: opacity 1.2s 2s var(--ease); }
+  .is-ready #map { opacity: 1; pointer-events: auto; }
+  #map .map-head { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--vein); margin-bottom: 8px; }
+  #map .map-svg { width: 100%; }
+  #map .map-svg svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .map-wall { stroke: var(--line); fill: none; }
+  .map-arch { stroke: var(--vein); fill: none; }
+  .map-work { fill: var(--vein); }
+  .map-work.is-seen { fill: var(--ink); }
+  .map-room { fill: transparent; cursor: pointer; pointer-events: auto; transition: fill 0.3s; }
+  .map-room:hover { fill: rgba(176, 141, 87, 0.08); }
+  .map-label { font-family: var(--mono); font-size: 8px; letter-spacing: 0.04em; text-transform: uppercase; fill: var(--dim); }
+  .map-you { fill: var(--bronze); }
+  .map-cone { fill: rgba(176, 141, 87, 0.22); }
+
+  /* ---------- curseur ---------- */
+  #cursor { position: fixed; inset: 0; pointer-events: none; z-index: 40; opacity: 0; transition: opacity 0.3s; }
+  body.has-cursor #cursor { opacity: 1; }
+  #cursor .dot, #cursor .ring { position: absolute; left: 0; top: 0; border-radius: 50%; }
+  #cursor .dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--ink); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55); transition: opacity 0.3s; }
+  #cursor .ring { width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 1px solid rgba(236, 230, 220, 0.85); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.25); transition: width 0.5s var(--ease), height 0.5s var(--ease), margin 0.5s var(--ease), background 0.4s; }
+  #cursor.is-hover .ring { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgba(176, 141, 87, 0.22); border-color: var(--bronze); }
+  body.is-dragging #cursor .ring { transform: scale(1.4); }
+  body.is-dragging #cursor .dot { opacity: 0; }
+  @media (pointer: coarse) { #cursor { display: none; } }
+
+  /* ---------- préchargeur ---------- */
+  #loader { position: fixed; inset: 0; z-index: 30; background: #08070a; display: grid; grid-template-rows: auto 1fr auto; padding: 28px var(--gutter); clip-path: inset(0 0 0 0); transition: clip-path 1.4s cubic-bezier(0.76, 0, 0.24, 1); }
+  #loader.is-out { clip-path: inset(0 0 100% 0); }
+  #loader .top { display: flex; justify-content: space-between; }
+  #loader .mid { display: grid; place-content: center; text-align: center; gap: 28px; }
+  #loader .mid h1 { font-size: clamp(40px, 6.4vw, 96px); }
+  #loader .choices { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; opacity: 0; transform: translateY(16px); transition: opacity 0.8s var(--ease), transform 1s var(--ease); pointer-events: none; }
+  #loader.is-loaded .choices { opacity: 1; transform: none; pointer-events: auto; }
+  #loader .choices button { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); background: none; border: 1px solid var(--line); padding: 16px 26px; transition: background 0.4s, color 0.4s, border-color 0.4s; }
+  #loader .choices button:hover, #loader .choices button:focus-visible { background: var(--ink); color: #08070a; outline: none; }
+  #loader .choices #enter-sound { border-color: var(--bronze); }
+  #loader .bottom { display: flex; justify-content: space-between; align-items: end; gap: 16px; }
+  #loader-count { font-family: var(--display); font-size: clamp(70px, 13vw, 200px); line-height: 0.8; font-variant-numeric: tabular-nums; color: var(--vein); }
+  #loader .track { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(236, 230, 220, 0.06); }
+  #loader-bar { height: 100%; background: var(--bronze); transform-origin: 0 50%; transform: scaleX(0); }
+
+  :focus-visible { outline: 1px solid var(--bronze); outline-offset: 3px; }
+
+  @media (max-width: 760px) {
+    #intro-title { max-width: calc(100vw - 2 * var(--gutter)); bottom: 18vh; }
+    #room-card { top: auto; bottom: 96px; transform: none; max-width: calc(100vw - 2 * var(--gutter)); }
+    #room-card:not(.is-in) { transform: translateY(16px); }
+    #room-card .room-num { font-size: clamp(44px, 16vw, 80px); }
+    #room-card .room-title { font-size: clamp(26px, 8vw, 44px); }
+    #booking { top: auto; bottom: 0; right: 0; left: 0; transform: translateY(100%); width: auto; max-width: none; max-height: 70vh; border-inline: 0; border-bottom: 0; padding: 24px var(--gutter); }
+    #booking.is-in { transform: translateY(0); }
+    #slots { grid-template-columns: repeat(2, 1fr); }
+    #rooms .t { display: none; }
+    #rooms { gap: 14px; }
+    #map { display: none; }
+    .hud-bottom .hint { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .split .c, #room-card .room-title .c { transition-duration: 0.01s; transition-delay: 0s; }
+    #intro-title, #room-card, #room-card .room-text, #room-card .room-meta, #room-card .room-num, .cartel-3d, #booking { transition-duration: 0.01s; transition-delay: 0s; }
+  }
+</style>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<div id="loader" role="dialog" aria-label="Chargement">
+  <div class="top mono"><span>Maison Lapis — Lyon</span><span id="loader-stage">Initialisation</span></div>
+  <div class="mid">
+    <h1>Sous le <em>ciseau</em></h1>
+    <p class="mono" style="margin:0 auto">Une visite en trois salles · casque conseillé</p>
+    <div class="choices">
+      <button id="enter-sound" data-hover>Entrer avec le son</button>
+      <button id="enter-silent" data-hover>Entrer en silence</button>
+    </div>
+  </div>
+  <div class="bottom"><span class="mono">Exposition · 17.10.2026 — 14.03.2027</span><span id="loader-count">000</span></div>
+  <div class="track"><div id="loader-bar"></div></div>
+</div>
+
+<header class="hud-top">
+  <a class="logo" href="#" data-hover>Maison Lapis</a>
+  <nav id="rooms">
+    <button class="room-step" data-room="0" data-hover><span class="n">I</span><span class="t">La Pierre</span><span class="fill-track"><i class="fill"></i></span></button>
+    <button class="room-step" data-room="1" data-hover><span class="n">II</span><span class="t">Le Marbre</span><span class="fill-track"><i class="fill"></i></span></button>
+    <button class="room-step" data-room="2" data-hover><span class="n">III</span><span class="t">Le Bronze</span><span class="fill-track"><i class="fill"></i></span></button>
+    <button class="room-step" data-room="3" data-hover><span class="n">IV</span><span class="t">La Peinture</span><span class="fill-track"><i class="fill"></i></span></button>
+    <button class="room-step" data-room="4" data-hover><span class="n">→</span><span class="t">Sortie</span><span class="fill-track"><i class="fill"></i></span></button>
+  </nav>
+  <button id="sound-toggle" class="hud" aria-pressed="false" data-hover><span class="bars"><i></i><i></i><i></i><i></i></span><span class="label">Son coupé</span></button>
+</header>
+
+<div id="intro-title">
+  <span class="eyebrow">Maison Lapis · Lyon — Exposition</span>
+  <h1 class="split big">Sous le<br><em>ciseau</em></h1>
+  <p class="line">La sculpture de la pierre au bronze, de la taille à la ciselure.</p>
+  <span class="eyebrow dates">17 octobre 2026 — 14 mars 2027</span>
+</div>
+
+<div id="room-card">
+  <span class="room-num"></span>
+  <h2 class="room-title split"></h2>
+  <p class="room-text"></p>
+  <span class="room-meta mono"></span>
+</div>
+
+<div id="cartels">
+  <svg id="leaders" width="100%" height="100%"></svg>
+  <div class="cartel cartel-3d" data-work="statue">
+    <span class="cartel-title">Statue gothique aux chaînes</span>
+    <span class="cartel-meta">Pierre calcaire · H. 174 cm<br>Modèle 3D : Benny Weimer, Poly Haven (CC0)</span>
+  </div>
+  <div class="cartel cartel-3d" data-work="bust">
+    <span class="cartel-title">Buste d'homme, d'après l'antique</span>
+    <span class="cartel-meta">Marbre statuario · H. 51 cm<br>Modèle 3D : Rico Cilliers, Poly Haven (CC0)</span>
+  </div>
+  <div class="cartel cartel-3d" data-work="horse">
+    <span class="cartel-title">Tête de cheval</span>
+    <span class="cartel-meta">Bronze patiné · H. 42 cm<br>Modèle 3D : Tina, Poly Haven (CC0)</span>
+  </div>
+  <div class="cartel cartel-3d" data-work="bull">
+    <span class="cartel-title">Tête de taureau</span>
+    <span class="cartel-meta">Bronze, cornes dorées · H. 43 cm<br>Modèle 3D : Tina, Poly Haven (CC0)</span>
+  </div>
+  <div class="cartel cartel-3d" data-work="seurat">
+    <span class="cartel-title">Georges Seurat, Un dimanche après-midi à l'île de la Grande Jatte</span>
+    <span class="cartel-meta">1884–1886 · Huile sur toile · 207 × 308 cm<br>Art Institute of Chicago · domaine public</span>
+  </div>
+  <div class="cartel cartel-3d" data-work="van-gogh">
+    <span class="cartel-title">Vincent van Gogh, La Chambre</span>
+    <span class="cartel-meta">1889 · Huile sur toile · 73,6 × 92,3 cm<br>Art Institute of Chicago · domaine public</span>
+  </div>
+  <div class="cartel cartel-3d" data-work="caillebotte">
+    <span class="cartel-title">Gustave Caillebotte, Rue de Paris, temps de pluie</span>
+    <span class="cartel-meta">1877 · Huile sur toile · 212 × 276 cm<br>Art Institute of Chicago · domaine public</span>
+  </div>
+  <div class="cartel cartel-3d" data-work="monet">
+    <span class="cartel-title">Claude Monet, Nymphéas</span>
+    <span class="cartel-meta">1906 · Huile sur toile · 89,9 × 94,1 cm<br>Art Institute of Chicago · domaine public</span>
+  </div>
+</div>
+
+<div id="booking">
+  <h2 class="split">Réserver <em>un créneau.</em></h2>
+  <dl class="info-grid mono">
+    <div><dt>Dates</dt><dd>17 oct. 2026 — 14 mars 2027</dd></div>
+    <div><dt>Horaires</dt><dd>Mar.–dim. 10 h–18 h · jeudi jusqu'à 21 h</dd></div>
+    <div><dt>Tarifs</dt><dd>12 € · réduit 8 € · gratuit −18 ans</dd></div>
+    <div><dt>Lieu</dt><dd>Maison Lapis, 4 quai des Tailleurs, Lyon</dd></div>
+  </dl>
+  <div class="booking-block">
+    <h3>Prochains créneaux</h3>
+    <div id="slots">
+      <button class="slot" data-slot="sam. 17 oct. · 10 h" aria-pressed="false" data-hover><span class="day">Sam. 17 oct.</span>10 h</button>
+      <button class="slot" data-slot="sam. 17 oct. · 14 h" aria-pressed="false" data-hover><span class="day">Sam. 17 oct.</span>14 h</button>
+      <button class="slot" data-slot="sam. 17 oct. · 16 h 30" aria-pressed="false" disabled><span class="day">Sam. 17 oct.</span>16 h 30 · complet</button>
+      <button class="slot" data-slot="dim. 18 oct. · 10 h" aria-pressed="false" data-hover><span class="day">Dim. 18 oct.</span>10 h</button>
+      <button class="slot" data-slot="dim. 18 oct. · 14 h" aria-pressed="false" data-hover><span class="day">Dim. 18 oct.</span>14 h</button>
+      <button class="slot" data-slot="dim. 18 oct. · 16 h 30" aria-pressed="false" data-hover><span class="day">Dim. 18 oct.</span>16 h 30</button>
+    </div>
+    <div class="booking-foot">
+      <button id="book-btn" class="cta magnetic" data-hover>Choisir un créneau</button>
+      <p id="book-note" aria-live="polite">Démo : aucune réservation n'est envoyée.</p>
+    </div>
+  </div>
+  <div class="credits">
+    <span>Exposition et lieu fictifs — démo WebGL (Three.js, GLSL, Web Audio)</span>
+    <span>Modèles 3D, Poly Haven (CC0) : Benny Weimer (statue), Rico Cilliers (buste), Tina (cheval, taureau) — <a href="https://polyhaven.com/models" target="_blank" rel="noopener" data-hover>polyhaven.com/models</a></span>
+    <span>Tableaux : reproductions du domaine public, <a href="https://commons.wikimedia.org" target="_blank" rel="noopener" data-hover>Wikimedia Commons</a> (œuvres de l'Art Institute of Chicago)</span>
+  </div>
+</div>
+
+<div class="hud-bottom hud">
+  <span class="hint">Défiler pour avancer · Glisser pour regarder</span>
+  <div class="nav-buttons">
+    <button id="prev-room" data-hover>←</button>
+    <button id="next-room" data-hover>Salle suivante →</button>
+  </div>
+</div>
+
+<div id="map">
+  <span class="map-head">Plan de l'exposition</span>
+  <div class="map-svg"></div>
+</div>
+
+<div id="cursor"><div class="ring"></div><div class="dot"></div></div>
+
+<div id="spacer"></div>
+
+<script type="module" src="main.js"></script>
