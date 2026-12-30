@@ -383,7 +383,7 @@ function applyTimeline(u, dt) {
     w.uniforms.uDissolve.value = 1 - so;
     w.uniforms.uTime.value = t;
     w.beamUniforms.uTime.value = t;
-    w.group.visible = so > 0.001;
+    w.group.visible = so > 0.001 || (w.id === 'bust' && sim.uniforms.uAlpha.value > 0.002);
     w.presence = so;
     shell.setComponent(w.index, sh);
     solid.setComponent(w.index, so);
