@@ -9,13 +9,13 @@ On visite une exposition de sculpture fictive, la Maison Lapis à Lyon. Le défi
 
 | | |
 |---|---|
-| ![La nef, dessinée en points de lumière](docs/images/nave.jpg) | ![Un buste de marbre qui se forme en particules](docs/images/particles.jpg) |
+| ![La nef, dessinée en points de lumière](docs/images/nave.jpg) | ![Le bloc de marbre, fait de particules](docs/images/particles.jpg) |
 | ![Le buste de marbre terminé](docs/images/bust.jpg) | ![Une tête de cheval en bronze](docs/images/bronze.jpg) |
 | ![Le tableau de Seurat, à moitié couvert de points](docs/images/seurat.jpg) | ![Le tableau de Caillebotte terminé](docs/images/caillebotte.jpg) |
 
 ## La visite
 
-- Dans la salle du marbre, un buste se forme à partir de 65 536 particules simulées, puis devient une pierre polie.
+- Dans la salle du marbre, 65 536 particules simulées se rassemblent en un bloc brut, qui est taillé en buste puis poli.
 - Dans la salle de la peinture, quatre toiles du domaine public se peignent au passage : Seurat, Van Gogh, Caillebotte et Monet. Chacune suit la technique de son peintre, jusqu'à l'ordre des touches. Si on revient en arrière, la peinture s'efface.
 - On entre avec ou sans le son. Les coups de ciseau, les pas et l'écho de la salle sont tous générés dans le navigateur.
 

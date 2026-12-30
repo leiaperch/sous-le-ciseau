@@ -9,13 +9,13 @@
 
 | | |
 |---|---|
-| ![The nave, drawn with points of light](docs/images/nave.jpg) | ![A marble bust forming out of particles](docs/images/particles.jpg) |
+| ![The nave, drawn with points of light](docs/images/nave.jpg) | ![The block of marble, made of particles](docs/images/particles.jpg) |
 | ![The finished marble bust](docs/images/bust.jpg) | ![A bronze horse head](docs/images/bronze.jpg) |
 | ![Seurat's painting, half covered in dots](docs/images/seurat.jpg) | ![Caillebotte's painting once finished](docs/images/caillebotte.jpg) |
 
 ## The visit
 
-- In the marble room, a bust forms out of 65,536 simulated particles, then turns into polished stone.
+- In the marble room, 65,536 simulated particles gather into a rough block, which is carved into a bust and then polished.
 - In the painting room, four public domain canvases paint themselves as you walk past: Seurat, Van Gogh, Caillebotte and Monet. Each one follows its painter's technique, down to the order of the strokes. Scroll back and the paint comes off.
 - You can enter with or without sound. Chisel strikes, footsteps and room echo are all generated in the browser.
 
